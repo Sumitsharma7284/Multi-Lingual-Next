@@ -1,5 +1,11 @@
 import mongoose from 'mongoose';
+import dns from 'dns';
 import { env } from './environment';
+
+// Configure reliable DNS servers for MongoDB Atlas SRV record resolution
+try {
+  dns.setServers(['8.8.8.8', '1.1.1.1', '8.8.4.4']);
+} catch {}
 
 export const connectDB = async (): Promise<typeof mongoose> => {
   try {
