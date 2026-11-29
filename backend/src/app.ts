@@ -10,6 +10,9 @@ import { env } from './config/environment';
 
 const app: Application = express();
 
+// Trust reverse proxy (required for Render, Cloudflare, AWS, Heroku load balancers)
+app.set('trust proxy', 1);
+
 // Ensure upload directory exists
 if (!fs.existsSync(env.UPLOAD_DIR)) {
   fs.mkdirSync(env.UPLOAD_DIR, { recursive: true });
@@ -25,12 +28,13 @@ app.use(cors({
   credentials: true
 }));
 
-// Rate Limiting
+// Rate Limiting (configured safely for proxy environments)
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 1000, // limit each IP to 1000 requests per windowMs
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   message: { success: false, message: 'Too many requests, please try again later.' }
 });
 app.use('/api', limiter);
